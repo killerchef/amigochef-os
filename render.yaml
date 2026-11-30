@@ -1,0 +1,22 @@
+# Optional Render blueprint (draft). Create a MySQL instance and set env vars from .env.example.
+services:
+  - type: web
+    name: amigochef-os
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: AmigoChef OS
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_LOCALE
+        value: pt_PT
+      - key: AMIGOCHEF_TIMEZONE
+        value: Europe/Lisbon
+      - key: AMIGOCHEF_CURRENCY
+        value: EUR
+      - key: DB_CONNECTION
+        value: mysql

@@ -1,0 +1,19 @@
+{
+    "Email": "Email",
+    "Password": "Palavra-passe",
+    "Remember me": "Manter sessão",
+    "Forgot your password?": "Esqueceu a palavra-passe?",
+    "Log in": "Entrar",
+    "Register": "Registar",
+    "Name": "Nome",
+    "Confirm Password": "Confirmar palavra-passe",
+    "Already registered?": "Já tem conta?",
+    "Dashboard": "Dashboard",
+    "Profile": "Perfil",
+    "Log Out": "Terminar sessão",
+    "You're logged in!": "Sessão iniciada.",
+    "Forgot password": "Recuperar palavra-passe",
+    "Email Password Reset Link": "Enviar ligação de recuperação",
+    "Reset Password": "Redefinir palavra-passe",
+    "Confirm": "Confirmar"
+}
