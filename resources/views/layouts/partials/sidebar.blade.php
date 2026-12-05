@@ -42,6 +42,7 @@
     </nav>
 
     <div class="border-t border-white/10 px-4 py-4 text-xs text-[#9fb3a8]">
-        Contexto ativo reforçado em sessão e base de dados.
+        Tenant e contexto reforçados em sessão e base de dados.
     </div>
 </aside>
+

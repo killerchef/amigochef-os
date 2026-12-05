@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\InventoryContextType;
 use App\Models\InventoryContext;
+use App\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -19,6 +20,7 @@ class InventoryContextFactory extends Factory
         $name = fake()->unique()->company();
 
         return [
+            'tenant_id' => Tenant::factory()->chef(),
             'name' => $name,
             'slug' => Str::slug($name).'-'.fake()->unique()->numerify('###'),
             'type' => InventoryContextType::Business,
@@ -37,6 +39,13 @@ class InventoryContextFactory extends Factory
             'description' => 'Inventário geral do negócio AmigoChef.',
             'is_active' => true,
             'is_default' => true,
+        ]);
+    }
+
+    public function forTenant(Tenant $tenant): static
+    {
+        return $this->state(fn () => [
+            'tenant_id' => $tenant->id,
         ]);
     }
 
