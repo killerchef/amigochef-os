@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Middleware\EnsureBoss;
 use App\Http\Middleware\EnsureInventoryContext;
+use App\Http\Middleware\EnsureOwner;
+use App\Http\Middleware\EnsureRule;
+use App\Http\Middleware\EnsureTenant;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,9 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'inventory.context' => EnsureInventoryContext::class,
+            'tenant' => EnsureTenant::class,
+            'boss' => EnsureBoss::class,
+            'owner' => EnsureOwner::class,
+            'rule' => EnsureRule::class,
         ]);
 
         $middleware->web(append: [
+            EnsureTenant::class,
             EnsureInventoryContext::class,
         ]);
     })

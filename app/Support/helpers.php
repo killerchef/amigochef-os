@@ -1,7 +1,10 @@
 <?php
 
 use App\Models\InventoryContext;
+use App\Models\Tenant;
 use App\Services\InventoryContextManager;
+use App\Services\RuleChecker;
+use App\Services\TenantManager;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
@@ -16,6 +19,33 @@ if (! function_exists('inventory_context_id')) {
     function inventory_context_id(): ?int
     {
         return app(InventoryContextManager::class)->activeId();
+    }
+}
+
+if (! function_exists('current_tenant')) {
+    function current_tenant(): ?Tenant
+    {
+        return app(TenantManager::class)->active();
+    }
+}
+
+if (! function_exists('current_tenant_id')) {
+    function current_tenant_id(): ?int
+    {
+        return app(TenantManager::class)->activeId();
+    }
+}
+
+if (! function_exists('user_can_rule')) {
+    function user_can_rule(string $ruleCode): bool
+    {
+        $user = auth()->user();
+
+        if ($user === null) {
+            return false;
+        }
+
+        return app(RuleChecker::class)->allows($user, $ruleCode);
     }
 }
 

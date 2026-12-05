@@ -1,9 +1,13 @@
 <?php
 
 use App\Enums\InventoryContextType;
+use App\Enums\MembershipRole;
 use App\Models\InventoryContext;
+use App\Models\Tenant;
+use App\Models\TenantMembership;
 use App\Models\User;
 use App\Services\InventoryContextManager;
+use App\Services\TenantManager;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
@@ -11,9 +15,32 @@ use Tests\Support\ContextProbeRecord;
 
 uses(RefreshDatabase::class);
 
-function seedDefaultContext(): InventoryContext
+function seedTenantWithDefaultContext(): array
 {
-    return InventoryContext::factory()->defaultContext()->create();
+    $tenant = Tenant::factory()->chef()->create([
+        'slug' => 'amigochef',
+        'name' => 'AmigoChef Catering',
+    ]);
+
+    $context = InventoryContext::factory()->forTenant($tenant)->defaultContext()->create();
+
+    return [$tenant, $context];
+}
+
+function memberUser(Tenant $tenant, ?InventoryContext $context = null): User
+{
+    $user = User::factory()->create([
+        'active_tenant_id' => $tenant->id,
+        'active_inventory_context_id' => $context?->id,
+    ]);
+
+    TenantMembership::factory()->owner()->create([
+        'tenant_id' => $tenant->id,
+        'user_id' => $user->id,
+        'role' => MembershipRole::Owner,
+    ]);
+
+    return $user;
 }
 
 function createProbeTable(): void
@@ -27,28 +54,28 @@ function createProbeTable(): void
 }
 
 it('assigns the default inventory context on authenticated requests', function () {
-    $context = seedDefaultContext();
-    $user = User::factory()->create();
+    [$tenant, $context] = seedTenantWithDefaultContext();
+    $user = memberUser($tenant);
 
     $this->actingAs($user)
         ->get(route('dashboard'))
         ->assertOk();
 
+    expect(session(TenantManager::SESSION_KEY))->toBe($tenant->id);
     expect(session(InventoryContextManager::SESSION_KEY))->toBe($context->id);
     expect($user->fresh()->active_inventory_context_id)->toBe($context->id);
 });
 
 it('switches the active inventory context via the selector', function () {
-    $default = seedDefaultContext();
-    $event = InventoryContext::factory()->event()->create([
+    [$tenant, $default] = seedTenantWithDefaultContext();
+    $event = InventoryContext::factory()->forTenant($tenant)->event()->create([
         'name' => 'Casamento Silva',
         'slug' => 'casamento-silva',
     ]);
-    $user = User::factory()->create([
-        'active_inventory_context_id' => $default->id,
-    ]);
+    $user = memberUser($tenant, $default);
 
     $this->actingAs($user)
+        ->withSession([TenantManager::SESSION_KEY => $tenant->id])
         ->from(route('dashboard'))
         ->post(route('inventory-context.switch', $event))
         ->assertRedirect(route('dashboard'));
@@ -58,16 +85,15 @@ it('switches the active inventory context via the selector', function () {
 });
 
 it('rejects switching to an inactive inventory context', function () {
-    $default = seedDefaultContext();
-    $inactive = InventoryContext::factory()->inactive()->create([
+    [$tenant, $default] = seedTenantWithDefaultContext();
+    $inactive = InventoryContext::factory()->forTenant($tenant)->inactive()->create([
         'name' => 'Arquivo',
         'slug' => 'arquivo',
     ]);
-    $user = User::factory()->create([
-        'active_inventory_context_id' => $default->id,
-    ]);
+    $user = memberUser($tenant, $default);
 
     $this->actingAs($user)
+        ->withSession([TenantManager::SESSION_KEY => $tenant->id])
         ->from(route('dashboard'))
         ->post(route('inventory-context.switch', $inactive))
         ->assertForbidden();
@@ -76,8 +102,8 @@ it('rejects switching to an inactive inventory context', function () {
 });
 
 it('scopes models using BelongsToInventoryContext to the active context', function () {
-    $alpha = seedDefaultContext();
-    $beta = InventoryContext::factory()->create([
+    [$tenant, $alpha] = seedTenantWithDefaultContext();
+    $beta = InventoryContext::factory()->forTenant($tenant)->create([
         'name' => 'Cliente Beta',
         'slug' => 'cliente-beta',
         'type' => InventoryContextType::Client,
@@ -85,10 +111,12 @@ it('scopes models using BelongsToInventoryContext to the active context', functi
 
     createProbeTable();
 
-    $user = User::factory()->create();
+    $user = memberUser($tenant);
+    $tenants = app(TenantManager::class);
     $manager = app(InventoryContextManager::class);
 
     $this->actingAs($user);
+    $tenants->switchTo($tenant, $user);
     $manager->switchTo($alpha, $user);
     ContextProbeRecord::query()->create(['label' => 'alpha-row']);
 

@@ -37,6 +37,55 @@ return [
             'route' => 'dashboard',
             'icon' => 'dashboard',
             'available' => true,
+            'audience' => 'all',
+        ],
+        [
+            'key' => 'team',
+            'label' => 'Equipa',
+            'route' => 'team.index',
+            'icon' => 'team',
+            'available' => true,
+            'audience' => 'owner',
+        ],
+        [
+            'key' => 'supplier_prices',
+            'label' => 'Preços fornecedor',
+            'route' => 'supplier-prices.index',
+            'icon' => 'purchases',
+            'available' => true,
+            'audience' => 'member',
+        ],
+        [
+            'key' => 'boss_tenants',
+            'label' => 'Tenants',
+            'route' => 'boss.tenants.index',
+            'icon' => 'settings',
+            'available' => true,
+            'audience' => 'boss',
+        ],
+        [
+            'key' => 'boss_plans',
+            'label' => 'Planos',
+            'route' => 'boss.plans.index',
+            'icon' => 'settings',
+            'available' => true,
+            'audience' => 'boss',
+        ],
+        [
+            'key' => 'boss_rules',
+            'label' => 'Regras',
+            'route' => 'boss.rules.index',
+            'icon' => 'settings',
+            'available' => true,
+            'audience' => 'boss',
+        ],
+        [
+            'key' => 'boss_positions',
+            'label' => 'Posições',
+            'route' => 'boss.positions.index',
+            'icon' => 'settings',
+            'available' => true,
+            'audience' => 'boss',
         ],
         [
             'key' => 'items',
@@ -44,6 +93,7 @@ return [
             'route' => null,
             'icon' => 'items',
             'available' => false,
+            'audience' => 'all',
         ],
         [
             'key' => 'recipes',
@@ -51,6 +101,7 @@ return [
             'route' => null,
             'icon' => 'recipes',
             'available' => false,
+            'audience' => 'all',
         ],
         [
             'key' => 'stock',
@@ -58,6 +109,7 @@ return [
             'route' => null,
             'icon' => 'stock',
             'available' => false,
+            'audience' => 'all',
         ],
         [
             'key' => 'requests',
@@ -65,6 +117,7 @@ return [
             'route' => null,
             'icon' => 'requests',
             'available' => false,
+            'audience' => 'all',
         ],
         [
             'key' => 'production',
@@ -72,6 +125,7 @@ return [
             'route' => null,
             'icon' => 'production',
             'available' => false,
+            'audience' => 'all',
         ],
         [
             'key' => 'purchases',
@@ -79,6 +133,7 @@ return [
             'route' => null,
             'icon' => 'purchases',
             'available' => false,
+            'audience' => 'all',
         ],
         [
             'key' => 'suppliers',
@@ -86,6 +141,7 @@ return [
             'route' => null,
             'icon' => 'suppliers',
             'available' => false,
+            'audience' => 'all',
         ],
         [
             'key' => 'clients',
@@ -93,6 +149,7 @@ return [
             'route' => null,
             'icon' => 'clients',
             'available' => false,
+            'audience' => 'all',
         ],
         [
             'key' => 'deliveries',
@@ -100,6 +157,7 @@ return [
             'route' => null,
             'icon' => 'deliveries',
             'available' => false,
+            'audience' => 'all',
         ],
         [
             'key' => 'mise',
@@ -107,6 +165,7 @@ return [
             'route' => null,
             'icon' => 'mise',
             'available' => false,
+            'audience' => 'all',
         ],
         [
             'key' => 'reports',
@@ -114,6 +173,7 @@ return [
             'route' => null,
             'icon' => 'reports',
             'available' => false,
+            'audience' => 'all',
         ],
         [
             'key' => 'settings',
@@ -121,6 +181,7 @@ return [
             'route' => 'profile.edit',
             'icon' => 'settings',
             'available' => true,
+            'audience' => 'all',
         ],
     ],
 

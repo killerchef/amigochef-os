@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\InventoryContextType;
+use App\Models\Concerns\BelongsToTenant;
 use Database\Factories\InventoryContextFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,9 +13,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class InventoryContext extends Model
 {
     /** @use HasFactory<InventoryContextFactory> */
+    use BelongsToTenant;
+
     use HasFactory;
 
     protected $fillable = [
+        'tenant_id',
         'name',
         'slug',
         'type',

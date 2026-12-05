@@ -12,11 +12,40 @@
         </button>
 
         <div class="min-w-0 flex-1">
-            <div class="text-xs font-semibold uppercase tracking-[0.14em] ac-muted">Inventário</div>
+            <div class="text-xs font-semibold uppercase tracking-[0.14em] ac-muted">
+                {{ $activeTenant?->name ?? 'Sem tenant' }}
+            </div>
             <div class="truncate text-sm font-semibold text-ac-ink">
                 {{ $activeInventoryContext?->name ?? 'Sem contexto' }}
             </div>
         </div>
+
+        @if (($availableTenants ?? collect())->count() > 1)
+            <div class="hidden items-center gap-2 md:flex">
+                <form method="POST" class="flex items-center gap-2">
+                    @csrf
+                    <label for="tenant-switch" class="sr-only">Tenant</label>
+                    <select
+                        id="tenant-switch"
+                        class="ac-select min-w-[11rem]"
+                        @change="
+                            const id = $event.target.value;
+                            $el.form.action = '{{ url('/tenant') }}/' + id + '/switch';
+                            $el.form.submit();
+                        "
+                    >
+                        @foreach ($availableTenants as $tenantOption)
+                            <option
+                                value="{{ $tenantOption->id }}"
+                                @selected(($activeTenant?->id ?? null) === $tenantOption->id)
+                            >
+                                {{ $tenantOption->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
+            </div>
+        @endif
 
         <div class="hidden items-center gap-2 sm:flex" x-data="{ open: false }">
             <label for="inventory-context" class="sr-only">Contexto de inventário</label>
@@ -44,40 +73,6 @@
                     @endforelse
                 </select>
             </form>
-        </div>
-
-        {{-- Mobile context selector --}}
-        <div class="sm:hidden" x-data="{ open: false }">
-            <button type="button" class="ac-btn ac-btn-ghost" @click="open = !open">
-                Contexto
-            </button>
-            <div
-                x-show="open"
-                @click.outside="open = false"
-                class="absolute right-4 top-14 z-30 w-72 ac-panel p-3"
-                style="display: none;"
-            >
-                <form method="POST" class="space-y-2">
-                    @csrf
-                    <select
-                        class="ac-select"
-                        @change="
-                            const id = $event.target.value;
-                            $el.form.action = '{{ url('/inventory-context') }}/' + id + '/switch';
-                            $el.form.submit();
-                        "
-                    >
-                        @foreach ($availableInventoryContexts ?? [] as $context)
-                            <option
-                                value="{{ $context->id }}"
-                                @selected(($activeInventoryContext?->id ?? null) === $context->id)
-                            >
-                                {{ $context->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </form>
-            </div>
         </div>
 
         <div class="relative" x-data="{ open: false }">
